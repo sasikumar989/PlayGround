@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d17">
+  <title>Last One — Arcade Survival</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf4ff;
+      --muted: #8290a9;
+      --line: rgba(165, 188, 226, .13);
+      --panel: rgba(16, 23, 39, .82);
+      --blue: #49a8ff;
+      --red: #ff5269;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 35%, #17243b 0%, #0c1322 43%, #080c15 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .22;
+      background-image: radial-gradient(rgba(159, 186, 233, .5) .7px, transparent .7px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 34px; position: relative; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 27px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: .16em; font-weight: 800; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(73,168,255,.4); border-radius: 10px; background: linear-gradient(145deg, rgba(73,168,255,.2), rgba(73,168,255,.04)); box-shadow: 0 0 22px rgba(58,145,255,.14); }
+    .brand-mark span { width: 11px; height: 11px; background: #64b7ff; border-radius: 3px; box-shadow: 0 0 12px #399fff; }
+    .brand em { color: #8291a9; font-style: normal; font-weight: 600; }
+    .best-chip { display: flex; align-items: center; gap: 9px; color: #a7b3c7; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .best-chip svg { color: #f7bd58; }
+    .intro { text-align: center; margin: 0 auto 25px; }
+    .eyebrow { color: #62b3ff; font-size: 10px; line-height: 1; letter-spacing: .23em; text-transform: uppercase; font-weight: 800; }
+    h1 { margin: 10px 0 7px; font-size: clamp(29px, 5vw, 42px); letter-spacing: -.055em; line-height: 1.05; font-weight: 800; }
+    .intro p { color: #8d9bb3; margin: 0; font-size: 14px; }
+    .game-shell { position: relative; overflow: hidden; border-radius: 17px; border: 1px solid rgba(148, 177, 224, .2); background: #0c1421; box-shadow: 0 24px 80px rgba(0,0,0,.42), 0 0 0 5px rgba(127,157,204,.025), inset 0 1px rgba(255,255,255,.05); }
+    .game-shell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 70px rgba(3,8,17,.42); }
+    canvas { width: 100%; aspect-ratio: 960 / 560; display: block; outline: none; }
+    .timer-hud { position: absolute; z-index: 2; top: 17px; left: 50%; transform: translateX(-50%); min-width: 144px; text-align: center; padding: 9px 22px 10px; border: 1px solid rgba(169,193,231,.18); border-radius: 12px; background: rgba(9,15,27,.76); box-shadow: 0 8px 26px rgba(0,0,0,.2); backdrop-filter: blur(12px); }
+    .timer-label { display: block; color: #8190a8; font-size: 9px; letter-spacing: .2em; font-weight: 800; }
+    .timer-value { display: block; color: #f1f6ff; font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.12; letter-spacing: .055em; font-weight: 750; }
+    .timer-hud.live .timer-value { color: #a4d5ff; }
+    .timer-hud.live { border-color: rgba(84,171,255,.28); }
+    .round-info { position: absolute; top: 22px; left: 22px; z-index: 2; display: flex; align-items: center; gap: 8px; color: rgba(174,190,216,.7); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; font-weight: 800; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #7e8ba0; }
+    .live-dot.active { background: #53dca3; box-shadow: 0 0 10px rgba(83,220,163,.9); }
+    .threat-count { position: absolute; right: 22px; top: 20px; z-index: 2; display: flex; align-items: center; gap: 8px; color: rgba(174,190,216,.74); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; }
+    .threat-count b { color: #ff7988; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .overlay { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; background: rgba(5, 10, 19, .48); backdrop-filter: blur(3px); transition: opacity .2s ease, visibility .2s ease; }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .dialog { width: min(360px, 100%); text-align: center; padding: 31px 30px 27px; border: 1px solid rgba(156,183,224,.2); border-radius: 18px; background: linear-gradient(150deg, rgba(22,32,51,.97), rgba(13,20,34,.97)); box-shadow: 0 22px 70px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.06); }
+    .dialog-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 15px; border: 1px solid rgba(72,166,255,.3); border-radius: 14px; color: #7bc3ff; background: rgba(48,132,215,.12); }
+    .dialog-icon.danger { color: #ff7182; border-color: rgba(255,82,105,.34); background: rgba(255,82,105,.1); }
+    .dialog h2 { margin: 0 0 8px; font-size: 27px; letter-spacing: -.04em; }
+    .dialog p { color: #95a3ba; margin: 0 auto 21px; font-size: 13px; line-height: 1.65; }
+    .dialog .result-time { color: #eef5ff; font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .primary-btn { min-height: 44px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 1px solid rgba(116,194,255,.45); border-radius: 10px; color: #f5faff; background: linear-gradient(180deg, #379df5, #247bd4); box-shadow: 0 7px 22px rgba(38,134,225,.28), inset 0 1px rgba(255,255,255,.22); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: transform .15s, filter .15s; }
+    .primary-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .primary-btn:active { transform: translateY(1px); }
+    .primary-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 3px 0; }
+    .controls { display: flex; align-items: center; gap: 12px; color: #8d9bb1; font-size: 12px; }
+    .keyset { display: flex; gap: 4px; }
+    kbd { min-width: 24px; height: 24px; display: inline-grid; place-items: center; padding: 0 6px; border: 1px solid rgba(160,184,222,.18); border-radius: 5px; color: #c3cee0; background: rgba(35,47,68,.65); box-shadow: 0 2px 0 rgba(0,0,0,.3); font: 700 10px/1 inherit; }
+    .tip { display: flex; align-items: center; gap: 8px; color: #77869e; font-size: 11px; }
+    .tip svg { color: #65768f; flex: none; }
+    @media (max-width: 620px) {
+      .page { width: calc(100% - 24px); padding-top: 16px; }
+      .topbar { margin-bottom: 22px; }
+      .brand { font-size: 12px; gap: 8px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .best-chip { font-size: 10px; gap: 6px; }
+      .intro { margin-bottom: 18px; }
+      .intro p { font-size: 12px; }
+      .game-shell { border-radius: 12px; }
+      .timer-hud { top: 10px; min-width: 100px; padding: 6px 12px 7px; border-radius: 9px; }
+      .timer-label { font-size: 7px; }
+      .timer-value { font-size: 18px; }
+      .round-info { top: 14px; left: 11px; gap: 5px; font-size: 8px; }
+      .threat-count { top: 13px; right: 11px; gap: 5px; font-size: 8px; }
+      .threat-count b { font-size: 10px; }
+      .bottom-row { align-items: flex-start; padding-top: 12px; }
+      .controls { gap: 7px; font-size: 10px; }
+      .tip { max-width: 145px; align-items: flex-start; font-size: 10px; line-height: 1.45; }
+      kbd { min-width: 20px; height: 21px; padding: 0 4px; }
+      .dialog { padding: 25px 20px 21px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span></div><span>LAST <em>ONE</em></span></div>
+      <div class="best-chip" aria-label="Personal best">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01L3.27 9.35l6.03-.88L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Best <span id="bestTime">00:00</span>
+      </div>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <div class="eyebrow">A tiny test of nerve</div>
+      <h1 id="title">How long can you last?</h1>
+      <p>They keep coming. Keep moving.</p>
+    </section>
+    <section class="game-shell" aria-label="Last One survival game">
+      <canvas id="game" width="960" height="560" tabindex="0" aria-label="Game arena. Move the blue square with WASD or arrow keys to avoid red circles."></canvas>
+      <div class="round-info"><span id="liveDot" class="live-dot"></span><span id="roundLabel">Ready</span></div>
+      <div class="timer-hud" id="timerHud"><span class="timer-label">SURVIVAL TIME</span><span class="timer-value" id="timer">00:00</span></div>
+      <div class="threat-count" aria-live="polite"><span>Threats</span><b id="threats">0</b></div>
+      <div class="overlay" id="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDesc">
+          <div class="dialog-icon" id="dialogIcon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"/></svg></div>
+          <h2 id="dialogTitle">Ready?</h2>
+          <p id="dialogDesc">Dodge the incoming dots for as long as you can. The arena won't stay quiet for long.</p>
+          <button class="primary-btn" id="actionButton" type="button"><span>Start game</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <footer class="bottom-row">
+      <div class="controls"><span>MOVE</span><div class="keyset" aria-label="WASD or arrow keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span>or</span><div class="keyset"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+      <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.74V19h8v-3.26A7 7 0 0 0 12 3Zm-3 19h6m-5-3v3m4-3v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>New threats spawn every 2 seconds. Don't let them touch you.</span></div>
+    </footer>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const player = { x: W / 2, y: H / 2, size: 18, speed: 245 };
+  const keys = new Set();
+  const enemies = [];
+  const particles = [];
+  const timerEl = document.getElementById('timer');
+  const overlay = document.getElementById('overlay');
+  const actionButton = document.getElementById('actionButton');
+  const dialogTitle = document.getElementById('dialogTitle');
+  const dialogDesc = document.getElementById('dialogDesc');
+  const dialogIcon = document.getElementById('dialogIcon');
+  const roundLabel = document.getElementById('roundLabel');
+  const liveDot = document.getElementById('liveDot');
+  const timerHud = document.getElementById('timerHud');
+  const threatsEl = document.getElementById('threats');
+  const bestEl = document.getElementById('bestTime');
+  let state = 'ready';
+  let elapsed = 0;
+  let lastFrame = 0;
+  let spawnClock = 0;
+  let animationId = 0;
+  let best = Number(localStorage.getItem('lastOneBest') || 0);
+  bestEl.textContent = formatTime(best);
+
+  function formatTime(seconds) {
+    const total = Math.floor(seconds);
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+  function drawBackground(now = 0) {
+    ctx.clearRect(0, 0, W, H);
+    const gradient = ctx.createLinearGradient(0, 0, W, H);
+    gradient.addColorStop(0, '#111d30');
+    gradient.addColorStop(.52, '#0c1728');
+    gradient.addColorStop(1, '#101a2b');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+    // Subtle arena grid.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(125, 160, 207, .055)';
+    ctx.lineWidth = 1;
+    const offset = (now * 7) % 40;
+    for (let x = -40 + offset; x < W; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = -40 + offset; y < H; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    // Soft center light and perimeter vignette.
+    const glow = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 470);
+    glow.addColorStop(0, 'rgba(47, 105, 166, .11)');
+    glow.addColorStop(1, 'rgba(1, 5, 13, .32)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    // Four quiet corner markers.
+    ctx.strokeStyle = 'rgba(125, 174, 231, .23)'; ctx.lineWidth = 2;
+    const m = 18, len = 17;
+    [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,sx,sy]) => {
+      ctx.beginPath(); ctx.moveTo(x + sx * len, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * len); ctx.stroke();
+    });
+  }
+  function drawPlayer() {
+    const s = player.size;
+    ctx.save();
+    ctx.shadowColor = 'rgba(55, 157, 255, .75)'; ctx.shadowBlur = 20;
+    roundRect(player.x - s / 2 - 3, player.y - s / 2 - 3, s + 6, s + 6, 6);
+    ctx.fillStyle = 'rgba(46, 151, 255, .2)'; ctx.fill();
+    ctx.shadowBlur = 10;
+    roundRect(player.x - s / 2, player.y - s / 2, s, s, 4);
+    const fill = ctx.createLinearGradient(player.x - s / 2, player.y - s / 2, player.x + s / 2, player.y + s / 2);
+    fill.addColorStop(0, '#86d0ff'); fill.addColorStop(1, '#2687f4');
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(205, 239, 255, .8)'; ctx.lineWidth = 1.2;
+    roundRect(player.x - s / 2 + .6, player.y - s / 2 + .6, s - 1.2, s - 1.2, 3.5); ctx.stroke();
+    ctx.restore();
+  }
+  function drawEnemies() {
+    for (const e of enemies) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 65, 92, .68)'; ctx.shadowBlur = 17;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 66, 91, .18)'; ctx.fill();
+      const fill = ctx.createRadialGradient(e.x - e.r * .35, e.y - e.r * .4, 1, e.x, e.y, e.r);
+      fill.addColorStop(0, '#ff9a9f'); fill.addColorStop(.35, '#ff596d'); fill.addColorStop(1, '#d92b4b');
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+      ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255, 188, 192, .55)'; ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function drawParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function addPlayerTrail() {
+    particles.push({x: player.x + (Math.random() - .5) * 8, y: player.y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 24, vy: (Math.random() - .5) * 24, r: 1.5 + Math.random() * 1.5, life: .24, maxLife: .24, color: '#70bdff'});
+  }
+  function spawnEnemy() {
+    const side = Math.floor(Math.random() * 4);
+    const margin = 22;
+    let x, y;
+    if (side === 0) { x = Math.random() * W; y = -margin; }
+    else if (side === 1) { x = W + margin; y = Math.random() * H; }
+    else if (side === 2) { x = Math.random() * W; y = H + margin; }
+    else { x = -margin; y = Math.random() * H; }
+    const dx = player.x - x, dy = player.y - y, distance = Math.hypot(dx, dy) || 1;
+    const speed = 83 + Math.min(elapsed * 1.25, 50) + Math.random() * 16;
+    enemies.push({x, y, r: 10 + Math.random() * 2, vx: dx / distance * speed, vy: dy / distance * speed});
+    threatsEl.textContent = enemies.length;
+  }
+  function startGame() {
+    cancelAnimationFrame(animationId);
+    state = 'playing'; elapsed = 0; spawnClock = 0; enemies.length = 0; particles.length = 0;
+    player.x = W / 2; player.y = H / 2; keys.clear();
+    timerEl.textContent = '00:00'; threatsEl.textContent = '0';
+    overlay.classList.add('hidden'); roundLabel.textContent = 'Live'; liveDot.classList.add('active'); timerHud.classList.add('live');
+    lastFrame = performance.now();
+    canvas.focus({preventScroll: true});
+    animationId = requestAnimationFrame(frame);
+  }
+  function endGame() {
+    state = 'over';
+    if (elapsed > best) {
+      best = elapsed;
+      localStorage.setItem('lastOneBest', String(Math.floor(best)));
+      bestEl.textContent = formatTime(best);
+    }
+    roundLabel.textContent = 'Run ended'; liveDot.classList.remove('active'); timerHud.classList.remove('live');
+    dialogTitle.textContent = 'Game Over';
+    dialogDesc.innerHTML = `You survived for <span class="result-time">${formatTime(elapsed)}</span>. Think you can beat that?`;
+    dialogIcon.classList.add('danger');
+    dialogIcon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 8l8 8m0-8-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    actionButton.innerHTML = '<span>Restart</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    overlay.classList.remove('hidden');
+    actionButton.focus({preventScroll: true});
+  }
+  function update(dt) {
+    elapsed += dt;
+    spawnClock += dt;
+    while (spawnClock >= 2) { spawnClock -= 2; spawnEnemy(); }
+    let mx = 0, my = 0;
+    if (keys.has('w') || keys.has('arrowup')) my--;
+    if (keys.has('s') || keys.has('arrowdown')) my++;
+    if (keys.has('a') || keys.has('arrowleft')) mx--;
+    if (keys.has('d') || keys.has('arrowright')) mx++;
+    if (mx && my) { mx *= Math.SQRT1_2; my *= Math.SQRT1_2; }
+    player.x = Math.max(player.size / 2 + 3, Math.min(W - player.size / 2 - 3, player.x + mx * player.speed * dt));
+    player.y = Math.max(player.size / 2 + 3, Math.min(H - player.size / 2 - 3, player.y + my * player.speed * dt));
+    if ((mx || my) && Math.random() < .6) addPlayerTrail();
+    for (const e of enemies) {
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      const closestX = Math.max(player.x - player.size / 2, Math.min(e.x, player.x + player.size / 2));
+      const closestY = Math.max(player.y - player.size / 2, Math.min(e.y, player.y + player.size / 2));
+      if (Math.hypot(e.x - closestX, e.y - closestY) < e.r) { endGame(); return; }
+    }
+    // Remove threats after they have crossed out of the arena.
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      if (e.x < -40 || e.x > W + 40 || e.y < -40 || e.y > H + 40) enemies.splice(i, 1);
+    }
+    threatsEl.textContent = enemies.length;
+    timerEl.textContent = formatTime(elapsed);
+  }
+  function render(dt, now) {
+    drawBackground(now / 1000);
+    drawParticles(dt);
+    drawEnemies();
+    drawPlayer();
+  }
+  function frame(now) {
+    if (state !== 'playing') return;
+    const dt = Math.min((now - lastFrame) / 1000, .04);
+    lastFrame = now;
+    update(dt);
+    render(dt, now);
+    if (state === 'playing') animationId = requestAnimationFrame(frame);
+  }
+  function renderStatic() {
+    drawBackground(0); drawParticles(0); drawEnemies(); drawPlayer();
+  }
+  actionButton.addEventListener('click', startGame);
+  window.addEventListener('keydown', (event) => {
+    const key = event.key.toLowerCase();
+    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) event.preventDefault();
+    if (state === 'playing') keys.add(key);
+    else if (state === 'ready' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) startGame();
+    else if (state === 'over' && key === 'enter') startGame();
+  });
+  window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
+  window.addEventListener('blur', () => keys.clear());
+  renderStatic();
+})();
+</script>
+</body>
+</html>
