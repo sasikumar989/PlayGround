@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Moonfield</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a1d;color:#fff;font-family:Trebuchet MS,system-ui,sans-serif;touch-action:none}button{font:inherit}
+#game{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:auto}
+#topbar{position:absolute;left:18px;right:18px;top:14px;height:58px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.panel{background:rgba(18,35,36,.94);border:2px solid rgba(255,255,255,.12);box-shadow:0 5px 0 rgba(5,18,18,.45);border-radius:12px}
+#stats{height:58px;padding:8px 12px;display:flex;align-items:center;gap:14px}.stat{font-weight:900;text-shadow:0 2px rgba(0,0,0,.25)}.stat small{display:block;color:#dce7c9;font-size:10px;letter-spacing:1.4px}.coin{color:#ffd45a}.heart{color:#ff7a78}.wood{color:#c78c52}
+#clock{position:absolute;left:50%;transform:translateX(-50%);top:0;height:58px;width:220px;text-align:center;padding:7px 12px}.phase{font-size:11px;font-weight:900;letter-spacing:2px;color:#e7f3ce}.time{font-size:22px;font-weight:900;line-height:23px}.bar{height:5px;border-radius:5px;background:#1b2927;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd866;width:50%;transition:width .25s}
+#controls{position:absolute;right:18px;bottom:18px;width:310px}.shop{padding:10px}.shop-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:1px;color:#bde0b5;margin-bottom:8px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.card{height:75px;border:0;border-radius:9px;background:#294944;color:white;box-shadow:0 4px 0 #173431;cursor:pointer;text-align:center;position:relative}.card:hover{filter:brightness(1.12)}.card.selected{outline:3px solid #ffd45a;transform:translateY(-2px)}.card.locked{filter:saturate(.3);opacity:.65}.card .icon{font-size:27px;line-height:31px}.card b{display:block;font-size:11px}.card span{font-size:10px;color:#ffd45a}.card-key{position:absolute;left:5px;top:3px;color:#aaca9e;font-size:9px}
+#actions{position:absolute;left:18px;bottom:18px;display:flex;gap:8px}.action{pointer-events:auto;height:54px;border:0;border-radius:10px;background:rgba(25,49,47,.94);color:#fff;box-shadow:0 4px 0 rgba(7,18,17,.7);padding:0 14px;font-weight:900;cursor:pointer}.action.primary{background:#dfaa43;color:#33291a}#message{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);background:rgba(20,39,36,.92);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:900;opacity:0;transition:.25s;pointer-events:none}.show{opacity:1!important}
+#overlay{position:absolute;inset:0;background:rgba(12,24,22,.74);display:flex;align-items:center;justify-content:center;z-index:20}.hidden{display:none!important}.modal{width:min(420px,calc(100% - 40px));text-align:center;background:#1f3b36;border:3px solid #668b71;border-radius:16px;padding:28px;box-shadow:0 12px 0 rgba(8,21,18,.55)}.modal h1{margin:0 0 6px;font-size:44px;color:#ffd45a;text-shadow:0 4px #7e6127}.modal h2{margin:8px 0}.modal p{color:#d7e5c9}.modal button{border:0;border-radius:10px;background:#eeb74d;color:#342815;font-weight:900;font-size:17px;padding:13px 22px;box-shadow:0 5px 0 #9e7029;cursor:pointer;margin-top:8px}
+#wavebanner{position:absolute;left:50%;top:86px;transform:translate(-50%, -15px);font-size:18px;font-weight:1000;letter-spacing:3px;color:#ffd4a1;text-shadow:0 3px #4b2630;opacity:0;transition:.35s}.wavein{opacity:1!important;transform:translate(-50%,0)!important}
+@media(max-width:700px){#topbar{left:8px;right:8px;top:8px}#stats{height:48px;padding:6px 8px;gap:8px}.stat small{display:none}.stat{font-size:13px}#clock{top:52px;height:45px;width:150px;padding:4px 8px}.time{font-size:17px}.phase{font-size:9px}#controls{right:8px;bottom:8px;width:min(270px,70vw)}.shop{padding:7px}.card{height:64px}.card .icon{font-size:22px;line-height:25px}.card b{font-size:9px}#actions{left:8px;bottom:8px;flex-direction:column}.action{height:42px;font-size:11px}#message{bottom:152px;font-size:10px}.modal h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="c"></canvas>
+<div id="topbar"><div id="stats" class="panel"><div class="stat"><small>GOLD</small><span class="coin">●</span> <span id="gold">40</span></div><div class="stat"><small>WOOD</small><span class="wood">▰</span> <span id="wood">12</span></div><div class="stat"><small>HEARTS</small><span class="heart">♥ <span id="hp">5</span></span></div></div><div id="clock" class="panel"><div class="phase" id="phase">DAY 1 • GROW</div><div class="time" id="time">08:00</div><div class="bar"><i id="progress"></i></div></div></div>
+<div id="wavebanner"></div><div id="message"></div>
+<div id="actions"><button class="action" id="hoe">⛏ HOE <small>[Z]</small></button><button class="action" id="harvest">🌱 SEED <small>[X]</small></button><button class="action primary" id="end">NIGHTFALL <small>[E]</small></button></div>
+<div id="controls"><div class="shop panel"><div class="shop-head"><span>DEFENSES</span><span id="wave">WAVE 1</span></div><div class="cards"><button class="card" data-type="scarecrow"><i class="card-key">1</i><div class="icon">🪶</div><b>SCARECROW</b><span>◆ 15</span></button><button class="card" data-type="fence"><i class="card-key">2</i><div class="icon">🪵</div><b>FENCE</b><span>◆ 8</span></button><button class="card" data-type="turret"><i class="card-key">3</i><div class="icon">☄</div><b>SPROUT</b><span>◆ 25</span></button></div></div></div>
+<div id="overlay"><div class="modal"><h1>MOONFIELD</h1><h2>FARM BY DAY · DEFEND BY NIGHT</h2><p>Plant, harvest and protect the old farmhouse.</p><button id="start">BEGIN THE SEASON</button></div></div>
+</div>
+<script>
+(()=>{'use strict';
+const c=document.getElementById('c'),ctx=c.getContext('2d'),D=devicePixelRatio||1;let W,H;
+function resize(){W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
+const ui={gold:document.querySelector('#gold'),wood:document.querySelector('#wood'),hp:document.querySelector('#hp'),phase:document.querySelector('#phase'),time:document.querySelector('#time'),progress:document.querySelector('#progress'),wave:document.querySelector('#wave'),msg:document.querySelector('#message'),banner:document.querySelector('#wavebanner')};
+let state='menu',day=1,night=false,gold=40,wood=12,hp=5,wave=1,dayTime=480,tool='hoe',selected=null,spawnTimer=0,spawnCount=0,spawnStarted=false,shotTimer=0,shake=0;const plots=[],defs=[],enemies=[],projectiles=[],particles=[];
+const rng=(a,b)=>a+Math.random*(b-a);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function init(){plots.length=0;defs.length=0;enemies.length=0;projectiles.length=0;for(let y=0;y<4;y++)for(let x=0;x<7;x++)plots.push({x:180+x*78,y:170+y*68,st:'soil',grow:0,shake:0});}
+init();
+function screenXY(e){const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function draw(){ctx.clearRect(0,0,W,H);const nightShade=night?'rgba(23,31,67,.30)':'rgba(255,221,126,.08)';
+// sky and ground
+const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,night?'#1d2b4e':'#77b58b');g.addColorStop(.24,night?'#33486a':'#9bd0a1');g.addColorStop(.24,'#79a85d');g.addColorStop(1,'#4f7e43');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+if(night){ctx.fillStyle='rgba(224,235,255,.9)';ctx.beginPath();ctx.arc(W-110,92,28,0,7);ctx.fill();ctx.fillStyle='#2a3a62';ctx.beginPath();ctx.arc(W-120,82,28,0,7);ctx.fill();}else{ctx.fillStyle='rgba(255,231,155,.7)';ctx.beginPath();ctx.arc(W-95,73,28,0,7);ctx.fill()}
+// distant hills
+ctx.fillStyle=night?'#344a49':'#63895a';for(let i=-1;i<8;i++){ctx.beginPath();ctx.arc(i*180,155,120,Math.PI,0);ctx.fill()}ctx.fillStyle=night?'#263e3d':'#507449';ctx.fillRect(0,148,W,20);
+// farmhouse
+ctx.fillStyle='#c7b58c';ctx.fillRect(36,105,155,82);ctx.fillStyle='#9d5039';ctx.beginPath();ctx.moveTo(20,112);ctx.lineTo(112,46);ctx.lineTo(205,112);ctx.closePath();ctx.fill();ctx.fillStyle='#7b3a31';ctx.fillRect(98,143,32,44);ctx.fillStyle='#6f9b84';ctx.fillRect(51,123,28,24);ctx.fillRect(145,123,28,24);ctx.fillStyle='#dccf9f';ctx.fillRect(36,187,155,8);
+// fence boundary
+ctx.strokeStyle=night?'#766347':'#b58a55';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,280);ctx.lineTo(W,280);ctx.stroke();for(let x=0;x<W;x+=34){ctx.fillStyle='#a77b48';ctx.fillRect(x,267,8,36)}
+// grass patches
+ctx.fillStyle=night?'#496047':'#668f50';for(let i=0;i<35;i++){let x=(i*137)%W,y=300+(i*83)%Math.max(100,H-330);ctx.beginPath();ctx.ellipse(x,y,13,5,0,0,7);ctx.fill()}
+// plots
+for(const p of plots){ctx.fillStyle=p.st==='tilled'?'#71513a':'#5b6441';ctx.beginPath();ctx.roundRect(p.x-30,p.y-20,60,40,7);ctx.fill();ctx.strokeStyle=p.st==='tilled'?'#8e6a48':'#707b50';ctx.lineWidth=2;ctx.stroke();if(p.st==='crop'){let s=clamp(p.grow/100,0,1);ctx.fillStyle='#3f7d45';for(let k=0;k<3;k++){let dx=(k-1)*10;ctx.beginPath();ctx.ellipse(p.x+dx,p.y-5-s*12,6+s*3,10+s*5,-.5+k*.5,0,7);ctx.fill()}ctx.fillStyle='#70a84c';ctx.beginPath();ctx.arc(p.x,p.y-10-s*10,7+s*2,0,7);ctx.fill();ctx.fillStyle='#f1cf63';ctx.beginPath();ctx.arc(p.x,p.y-10-s*10,3,0,7);ctx.fill()} }
+// defenses
+for(const d of defs){drawDefense(d)}
+// enemies
+for(const e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.type?'#753848':'#9e6b57';ctx.beginPath();ctx.arc(0,-5,14,0,7);ctx.fill();ctx.fillStyle='#542b3b';ctx.beginPath();ctx.moveTo(-9,-13);ctx.lineTo(-16,-27);ctx.lineTo(-2,-17);ctx.fill();ctx.beginPath();ctx.moveTo(9,-13);ctx.lineTo(16,-27);ctx.lineTo(2,-17);ctx.fill();ctx.fillStyle='#d9c56f';ctx.fillRect(-4,-8,3,3);ctx.fillRect(4,-8,3,3);ctx.restore();ctx.fillStyle='#3a2927';ctx.fillRect(e.x-15,e.y+11,30,4);ctx.fillStyle='#dc5b55';ctx.fillRect(e.x-15,e.y+11,30*(e.hp/e.maxHp),4)}
+for(const p of projectiles){ctx.fillStyle='#fff7a1';ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();ctx.fillStyle='rgba(255,246,161,.35)';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill()}
+for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)}ctx.globalAlpha=1;
+ctx.fillStyle=nightShade;ctx.fillRect(0,0,W,H);if(shake>0){ctx.fillStyle='rgba(255,90,70,.12)';ctx.fillRect(0,0,W,H)}
+requestAnimationFrame(draw)}
+function drawDefense(d){ctx.fillStyle='#31483b';ctx.beginPath();ctx.arc(d.x,d.y,20,0,7);ctx.fill();ctx.fillStyle=d.type==='turret'?'#75a76a':d.type==='fence'?'#a98458':'#ceb78a';if(d.type==='fence'){ctx.fillRect(d.x-17,d.y-16,34,32);ctx.fillStyle='#805b3f';for(let k=-10;k<=10;k+=10)ctx.fillRect(d.x+k,d.y-18,5,36)}else if(d.type==='scarecrow'){ctx.fillRect(d.x-16,d.y-3,32,6);ctx.fillStyle='#d88b61';ctx.beginPath();ctx.arc(d.x,d.y-12,9,0,7);ctx.fill();ctx.fillStyle='#ddd1a0';ctx.fillRect(d.x-5,d.y+3,10,22)}else{ctx.beginPath();ctx.arc(d.x,d.y-5,12,0,7);ctx.fill();ctx.fillStyle='#9acb78';ctx.beginPath();ctx.arc(d.x,d.y-8,6,0,7);ctx.fill()} }
+function update(dt){if(state==='running'){if(night){spawnTimer-=dt;spawnCount++;if(spawnTimer<=0&&spawnCount>0){spawnTimer=Math.max(.35,1.15-wave*.06);enemies.push({x:W+25,y:rng(310,H-150),hp:28+wave*7,maxHp:28+wave*7,speed:16+wave*2,type:Math.random()<.18});spawnCount--} }else{dayTime+=dt*4.2;if(dayTime>=600){dayTime=480}}for(const p of plots)if(p.st==='crop'&&p.grow<100)p.grow+=dt*(night?.2:2.1);
+for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.x-=e.speed*dt;if(e.x<210){hp-=1;e.x=-100;shake=.18;showMessage('The wall was breached!')}if(e.x<-50)enemies.splice(i,1)}
+shotTimer-=dt;if(shotTimer<=0){shotTimer=.7;for(const d of defs)if(d.type==='turret'){let target=null,min=999;for(const e of enemies)if(e.x>d.x&&e.x-d.x<280&&e.x-d.x<min){target=e;min=e.x-d.x}if(target)projectiles.push({x:d.x,y:d.y-12,vx:target.x-d.x,vy:target.y-d.y,target})}}for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];let len=Math.hypot(p.vx,p.vy)||1;p.x+=p.vx/len*260*dt;p.y+=p.vy/len*260*dt;if(p.target&&Math.hypot(p.x-p.target.x,p.y-p.target.y)<14){p.target.hp-=14;burst(p.x,p.y,'#fff1a0',5);if(p.target.hp<=0){let idx=enemies.indexOf(p.target);if(idx>=0){burst(p.target.x,p.target.y,'#dca96d',8);enemies.splice(idx,1);gold+=8}}projectiles.splice(i,1)}else if(p.x>W||p.x<0||p.y>H||p.y<0)projectiles.splice(i,1)}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.8;if(p.life<=0)particles.splice(i,1)}if(hp<=0)endGame(false);if(night&&spawnStarted&&spawnCount<=0&&enemies.length===0&&spawnTimer<-.5){spawnStarted=false;nextDay()}updateUI()}}
+let last=performance.now();function loop(t){let dt=Math.min(.033,(t-last)/1000);last=t;update(dt);requestAnimationFrame(loop)}loop(last);
+function updateUI(){ui.gold.textContent=gold;ui.wood.textContent=wood;ui.hp.textContent=Math.max(0,hp);ui.phase.textContent=`${night?'NIGHT':'DAY'} ${day} • ${night?'SURVIVE':'GROW'}`;ui.time.textContent=minutes(dayTime);ui.progress.style.width=(night?clamp(100-(spawnCount*3+(enemies.length>0?20:0)),10,100):clamp((dayTime-480)/120*100,0,100))+'%';ui.progress.style.background=night?'#d9a0a0':'#ffd866';ui.wave.textContent=`WAVE ${wave}`}
+function minutes(t){let h=Math.floor(t/60),m=Math.floor(t%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function showMessage(s){ui.msg.textContent=s;ui.msg.classList.add('show');clearTimeout(showMessage.t);showMessage.t=setTimeout(()=>ui.msg.classList.remove('show'),1400)}
+function burst(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:rng(-35,35),vy:rng(-40,15),life:rng(.5,1),size:rng(2,5),color})}
+c.addEventListener('pointerdown',e=>{if(state!== 'running')return;let p=screenXY(e);if(night){placeDefense(p.x,p.y);return}handleFarm(p.x,p.y)});
+function handleFarm(x,y){for(const p of plots){if(Math.hypot(x-p.x,y-p.y)<34){if(tool==='hoe'){p.st='tilled';p.grow=0;showMessage('Soil tilled');burst(p.x,p.y,'#b68a5e',3)}else if(tool==='seed'){if(p.st==='tilled'){p.st='crop';p.grow=0;wood--;showMessage('Crop planted')}else if(p.st==='crop'&&p.grow>=90){gold+=12;p.st='soil';p.grow=0;showMessage('+12 gold harvested')}else showMessage(p.st==='crop?'Crop is still growing':'Till soil first')}return}}}
+document.getElementById('hoe').onclick=()=>tool='hoe';document.getElementById('harvest').onclick=()=>tool='seed';
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>selectDefense(b.dataset.type,b));
+function selectDefense(type,b){selected=selected===type?null:type;document.querySelectorAll('.card').forEach(x=>x.classList.remove('selected'));if(selected)b.classList.add('selected')}
+function placeDefense(x,y){if(!selected){showMessage('Choose a defense');return}if(y<275||y>H-20){showMessage('Place defenses on the ground');return}const costs={scarecrow:15,fence:8,turret:25},hpv={scarecrow:55,fence:90,turret:100};if(gold<costs[selected]){showMessage('Not enough gold');return}for(const d of defs)if(Math.hypot(d.x-x,d.y-y)<35){showMessage('Defense already here');return}gold-=costs[selected];defs.push({type:selected,x,y,hp:hpv[selected],maxHp:hpv[selected]});burst(x,y,'#d8d09a',6);showMessage(`${selected[0].toUpperCase()+selected.slice(1)} placed`) }
+function startNight(){if(night)return;night=true;dayTime=240;spawnCount=7+wave*2;spawnStarted=true;spawnTimer=.5;selected=null;document.querySelectorAll('.card').forEach(x=>x.classList.remove('selected'));showBanner(`WAVE ${wave}`);showMessage('Moths are coming!')}
+document.getElementById('end').onclick=startNight;
+function showBanner(s){ui.banner.textContent=s;ui.banner.classList.add('wavein');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>ui.banner.classList.remove('wavein'),1800)}
+function nextDay(){night=false;wave++;day++;gold+=10;dayTime=480;spawnCount=0;for(const d of defs){d.hp=d.maxHp}showBanner(`DAY ${day}`);showMessage('Morning! Repairs complete. +10 gold')}
+function endGame(win){state='over';const o=document.getElementById('overlay');o.classList.remove('hidden');o.querySelector('h1').textContent=win?'SEASON WON':'FARM LOST';o.querySelector('h2').textContent=win?'THE MOONFIELD IS SAFE':'THE MOTHS BROKE THROUGH';o.querySelector('p').textContent=`You survived ${day} day${day===1?'':'s'} and reached wave ${wave}.`;o.querySelector('button').textContent='TRY AGAIN'}
+document.getElementById('start').onclick=()=>{document.getElementById('overlay').classList.add('hidden');state='running';day=1;night=false;gold=40;wood=12;hp=5;wave=1;dayTime=480;defs.length=0;enemies.length=0;init();showMessage('Plant crops, then await the night')};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='z')tool='hoe';if(e.key.toLowerCase()==='x')tool='seed';if(e.key.toLowerCase()==='e')startNight();if(['1','2','3'].includes(e.key)){const n=['scarecrow','fence','turret'][+e.key-1],b=document.querySelector(`[data-type="${n}"]`);selectDefense(n,b)}});
+draw();updateUI();
+})();
+</script>
+</body>
+</html>
