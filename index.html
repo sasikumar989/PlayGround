@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Empire</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><div class="logo">E</div><div><b>EMPIRE</b><small>Business Simulator</small></div></div>
+      <div class="stat-strip">
+        <div class="stat"><span>Cash</span><strong id="cash">$0</strong></div>
+        <div class="stat"><span>Revenue</span><strong id="revenue">$0</strong></div>
+        <div class="stat"><span>Reputation</span><strong id="rep">0</strong></div>
+      </div>
+      <div class="top-actions"><button id="soundBtn" title="Sound">◖))</button><button id="saveBtn">Save</button></div>
+    </header>
+
+    <main>
+      <section class="left-panel">
+        <div class="panel-heading"><div><span class="eyebrow">PORTFOLIO</span><h2>Your Businesses</h2></div><button id="addBtn" class="icon-btn">＋</button></div>
+        <div id="businessList" class="business-list"></div>
+      </section>
+
+      <section class="map-panel">
+        <div class="map-toolbar">
+          <div class="market"><span class="live-dot"></span><span id="marketLabel">MARKET OPEN</span></div>
+          <div class="time"><button id="pauseBtn">Ⅱ</button><span id="dayLabel">JAN 1</span></div>
+        </div>
+        <div class="city" id="city">
+          <div class="grid-lines"></div>
+          <div class="roads road-h road-h1"></div><div class="roads road-h road-h2"></div>
+          <div class="roads road-v road-v1"></div><div class="roads road-v road-v2"></div>
+          <div id="cityBusinesses"></div>
+        </div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="panel-heading"><div><span class="eyebrow">CONTROL ROOM</span><h2 id="detailName">Select a business</h2></div></div>
+        <div id="detailEmpty" class="empty-detail"><div class="empty-icon">⌂</div><p>Choose a business to manage it</p></div>
+        <div id="detail" class="detail hidden">
+          <div class="industry-card"><div id="detailIcon" class="industry-icon">☕</div><div><span id="detailType">RETAIL</span><strong id="detailLevel">LEVEL 1</strong></div></div>
+          <div class="metric-grid">
+            <div><span>Daily Revenue</span><strong id="detailRevenue">$0</strong></div>
+            <div><span>Profit Margin</span><strong id="detailMargin">0%</strong></div>
+          </div>
+          <div class="bar-label"><span>Capacity</span><strong id="capacityLabel">0 / 100</strong></div><div class="progress"><div id="capacityBar"></div></div>
+          <div class="tabs"><button class="active" data-tab="upgrade">Upgrade</button><button data-tab="staff">Staff</button><button data-tab="finance">Finance</button></div>
+          <div id="tabUpgrade" class="tab-content"><button id="upgradeBtn" class="action-btn"><span>Expand Business</span><strong>$1,000</strong></button></div>
+          <div id="tabStaff" class="tab-content hidden"><div class="staff-row"><div><b>Employees</b><small id="employeeCost">$50/day</small></div><button id="hireBtn">＋ Hire</button></div></div>
+          <div id="tabFinance" class="tab-content hidden"><div class="finance-row"><span>Base costs</span><b id="costLabel">$0/day</b></div><div class="finance-row"><span>Net profit</span><b id="profitLabel">$0/day</b></div></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="news"><b>● MARKET NEWS</b><span id="newsText">The market is stable.</span></div>
+      <div class="goal"><span id="goalText">Build 3 businesses</span><div class="progress"><div id="goalBar"></div></div></div>
+    </footer>
+  </div>
+
+  <div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">NEW VENTURE</span><h2>Choose an industry</h2></div><button id="closeModal">×</button></div><div id="industryGrid" class="industry-grid"></div></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="game.js"></script>
+</body>
+</html>
