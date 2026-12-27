@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101912" />
+  <title>APEX — Horizon Circuit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game" aria-label="3D racing game">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Apex home"><span class="brand-mark">A</span><span>APEX<span class="brand-sub">MOTORSPORT</span></span></a>
+      <div class="event"><span class="live-dot"></span><span>HORIZON CIRCUIT</span><i>•</i><span>SPRINT SERIES</span></div>
+      <button id="soundBtn" class="icon-btn" aria-label="Toggle sound" title="Sound effects">♫ <span>SOUND</span></button>
+    </header>
+
+    <section class="race-hud" id="raceHud" aria-live="polite">
+      <div class="race-meta"><div class="lap-card"><span class="eyebrow">LAP</span><strong><b id="lapCurrent">01</b><em> / 03</em></strong></div><div class="position-card"><span class="eyebrow">POSITION</span><strong><b id="position">04</b><em> / 05</em></strong></div><div class="timer-card"><span class="eyebrow">RACE TIME</span><strong id="raceTime">00:00.000</strong></div></div>
+      <div class="race-callout" id="raceCallout"><span class="callout-rule"></span><span id="calloutText">HOLD YOUR LINE</span></div>
+      <div class="minimap-wrap"><div class="minimap-label">CIRCUIT MAP <span>01</span></div><canvas id="minimap" width="220" height="160"></canvas></div>
+      <div class="speed-wrap"><div class="speed-top"><span class="eyebrow">VELOCITY</span><span class="gear">M<span id="gear">3</span></span></div><div class="speed-value"><strong id="speed">000</strong><span>KM/H</span></div><div class="speed-meter"><div id="speedFill"></div><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="race-footer"><div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span>DRIVE</span></div><div><span class="keycap">SPACE</span><span>HANDBRAKE</span></div><div><span class="keycap">ESC</span><span>PAUSE</span></div></div>
+      <div class="touch-controls"><button data-control="left">‹</button><button data-control="brake">BRAKE</button><button data-control="right">›</button><button data-control="gas">GAS</button></div>
+    </section>
+
+    <section class="overlay intro" id="intro">
+      <div class="intro-copy"><div class="overline"><span>01 / 03</span><span class="overline-line"></span><span>THE OPENING ROUND</span></div><h1>CHASE<br><span>THE</span> <em>HORIZON.</em></h1><p>One circuit. Three laps. No room to lift.<br>Take the racing line and leave them behind.</p><div class="event-stats"><div><span>TRACK</span><b>HORIZON<br>CIRCUIT</b></div><div><span>CONDITIONS</span><b><i class="sun-icon">☀</i> CLEAR · 22°C</b></div><div><span>OPPOSITION</span><b>04 DRIVERS</b></div></div><button id="startBtn" class="start-btn"><span>START RACE</span><b>→</b></button><div class="start-hint">PRESS ENTER TO RACE <span>·</span> WASD / ARROWS TO DRIVE</div></div>
+      <div class="intro-visual"><div class="visual-label">COASTAL GRAND PRIX <span>35° 41' 22.8" N</span></div><div class="visual-stamp">APEX<br><span>RACING</span></div><div class="visual-index">01 <i>/</i> 04</div></div>
+      <div class="intro-side">HORIZON CIRCUIT&nbsp;&nbsp;—&nbsp;&nbsp;NORTH SHORE</div>
+    </section>
+
+    <section class="overlay pause-overlay hidden" id="pauseOverlay"><div class="pause-panel"><span class="eyebrow">RACE PAUSED</span><h2>TAKE A<br><em>BREATHER.</em></h2><p>Your grid is waiting.</p><button id="resumeBtn" class="start-btn"><span>RESUME RACE</span><b>→</b></button><button id="restartBtn" class="text-btn">RESTART EVENT</button></div></section>
+    <section class="overlay finish-overlay hidden" id="finishOverlay"><div class="finish-panel"><span class="eyebrow">HORIZON CIRCUIT · SPRINT SERIES</span><h2 id="finishTitle">CHECKERED<br><em>FLAG.</em></h2><div class="finish-result"><span>FINAL POSITION</span><b id="finishPosition">01 <small>/ 05</small></b><span>RACE TIME</span><b id="finishTime">00:00.000</b></div><button id="againBtn" class="start-btn"><span>RACE AGAIN</span><b>↻</b></button></div></section>
+    <div class="countdown hidden" id="countdown">3</div>
+    <div class="toast" id="toast">NEW PERSONAL BEST</div>
+    <div class="loading" id="loading"><div class="loading-mark">A</div><span>BUILDING THE GRID</span><div class="loading-bar"><i></i></div></div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
